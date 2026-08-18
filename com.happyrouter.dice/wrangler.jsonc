@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hr-generated-com-happyrouter-dice-wydr9yk7ch3l-v5",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-17",
+  "vars": {
+    "HAPPYROUTER_CALLABLE_ID": "com.happyrouter.dice.roll"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

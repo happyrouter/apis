@@ -1,0 +1,109 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Dice Roller",
+    "version": "1.0.0",
+    "description": "Fair, stateless virtual dice rolls for games, simulations, and agent workflows."
+  },
+  "paths": {
+    "/": {
+      "post": {
+        "operationId": "roll",
+        "summary": "Roll equal-sided dice",
+        "description": "Roll one or more equal-sided dice and apply an optional integer modifier.",
+        "x-happyrouter-action": "roll",
+        "x-happyrouter-upstream-path": "/",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "X-HappyRouter-Callable-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "com.happyrouter.dice.roll"
+            },
+            "example": "com.happyrouter.dice.roll"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "count": { "type": "integer", "minimum": 1, "maximum": 100, "default": 1 },
+                  "sides": { "type": "integer", "minimum": 2, "maximum": 1000, "default": 6 },
+                  "modifier": { "type": "integer", "minimum": -1000000, "maximum": 1000000, "default": 0 }
+                }
+              },
+              "examples": {
+                "default": { "value": {} },
+                "twoD6": { "value": { "count": 2, "sides": 6 } },
+                "d20Plus5": { "value": { "count": 1, "sides": 20, "modifier": 5 } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dice roll result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["count", "sides", "rolls", "subtotal", "modifier", "total"],
+                  "properties": {
+                    "count": { "type": "integer", "minimum": 1, "maximum": 100 },
+                    "sides": { "type": "integer", "minimum": 2, "maximum": 1000 },
+                    "rolls": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "type": "integer", "minimum": 1, "maximum": 1000 } },
+                    "subtotal": { "type": "integer", "minimum": 1, "maximum": 100000 },
+                    "modifier": { "type": "integer", "minimum": -1000000, "maximum": 1000000 },
+                    "total": { "type": "integer", "minimum": -999999, "maximum": 1100000 }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "405": { "$ref": "#/components/responses/Error" },
+          "500": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer" }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": {}
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Error response",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    }
+  }
+}
